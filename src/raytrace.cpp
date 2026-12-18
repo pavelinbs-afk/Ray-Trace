@@ -33,14 +33,17 @@ namespace RayTracePlugin::RayTrace
         CBeam* beam = UTIL_CreateEntityByName<CBeam>("env_beam");
         if (!beam) return;
 
+        // Create leaves EF_IN_STAGING_LIST set. Teleport / networked render props before
+        // DispatchSpawn trip SetupModel(): assert !(flags & EF_IN_STAGING_LIST).
+        // Spawn first (same rule CustomRounds follows for live entities + quiet moves).
+        beam->DispatchSpawn();
+
         beam->m_clrRender() = colRender;
         beam->m_fWidth() = 1.5f;
         beam->m_nRenderMode() = kRenderNormal;
         beam->m_nRenderFX() = kRenderFxNone;
-
-        beam->Teleport(&vecStart, &VectorExtends::RotationZero, &VectorExtends::VectorZero);
         beam->m_vecEndPos() = vecEnd;
-        beam->DispatchSpawn();
+        beam->Teleport(&vecStart, &VectorExtends::RotationZero, &VectorExtends::VectorZero);
     }
 
     bool CRayTrace::TraceShape(const Vector* pVecStart, const QAngle* pAngAngles, CEntityInstance* pIgnoreEntity, TraceOptions* pTraceOptions, TraceResult* pTraceResult)
